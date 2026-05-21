@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Отправить отчёт{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'task_detail' task.pk %}" class="text-muted text-small">← Назад к задаче</a>
+  <h2 class="mt-1">📤 Отправить отчёт</h2>
+</div>
+
+{# Task summary card #}
+<div class="card mb-3" style="max-width:640px;border-left:4px solid var(--primary);">
+  <div class="card-body" style="padding:1rem 1.25rem;">
+    <div class="flex-between">
+      <div>
+        <p class="text-muted text-small">Задача</p>
+        <strong>{{ task.title }}</strong>
+      </div>
+      <span class="badge badge-{{ task.status }}">
+        {% if task.status == 'pending' %}⏳ Ожидает
+        {% elif task.status == 'in_progress' %}🔄 В процессе
+        {% else %}✅ Выполнено{% endif %}
+      </span>
+    </div>
+  </div>
+</div>
+
+{# Submission form #}
+<div class="card" style="max-width:640px;">
+  <div class="card-header">
+    <h3>Ваш отчёт</h3>
+  </div>
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">{{ form.text.label }}</label>
+        {{ form.text }}
+        <p class="form-hint">Опишите, что было сделано</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ form.file.label }}</label>
+        {{ form.file }}
+        <p class="form-hint">Прикрепите файл если нужно (PDF, Word, изображение и т.д.)</p>
+      </div>
+
+      {% if form.errors %}
+        <div class="alert alert-danger">Пожалуйста, заполните хотя бы одно поле (текст или файл).</div>
+      {% endif %}
+
+      <div class="flex gap-1 mt-3">
+        <button type="submit" class="btn btn-success">📤 Отправить отчёт</button>
+        <a href="{% url 'task_detail' task.pk %}" class="btn btn-ghost">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

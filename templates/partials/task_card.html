@@ -1,0 +1,40 @@
+{# templates/partials/task_card.html
+   Reusable task card — used in dashboard and task list #}
+
+<div class="task-card">
+  <div class="task-card-header">
+    <div class="task-card-title">
+      <a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+    </div>
+    {# Status badge #}
+    <span class="badge badge-{{ task.status }}">
+      {% if task.status == 'pending' %}⏳ Ожидает
+      {% elif task.status == 'in_progress' %}🔄 В процессе
+      {% else %}✅ Выполнено{% endif %}
+    </span>
+  </div>
+
+  {% if task.description %}
+    <p class="text-muted text-small">{{ task.description|truncatechars:80 }}</p>
+  {% endif %}
+
+  <div class="task-card-meta">
+    {% if user.is_boss or user.is_manager %}
+      <span>👤 Назначено: <strong>{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</strong></span>
+    {% endif %}
+    {% if user.is_manager or user.is_employee %}
+      <span>✍️ От: <strong>{{ task.created_by.get_full_name|default:task.created_by.username }}</strong></span>
+    {% endif %}
+    {% if task.deadline %}
+      <span>📅 Дедлайн: <strong>{{ task.deadline|date:"d.m.Y" }}</strong></span>
+    {% endif %}
+    <span>🕒 {{ task.created_at|date:"d.m.Y" }}</span>
+  </div>
+
+  <div class="task-card-footer">
+    <a href="{% url 'task_detail' task.pk %}" class="btn btn-outline btn-sm">Подробнее →</a>
+    {% if user.is_employee and task.status != 'done' %}
+      <a href="{% url 'submit_result' task.pk %}" class="btn btn-success btn-sm">📤 Отправить</a>
+    {% endif %}
+  </div>
+</div>

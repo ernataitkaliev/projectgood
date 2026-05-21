@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Список задач{% endblock %}
+
+{% block content %}
+<div class="page-header flex-between flex-wrap gap-1">
+  <div>
+    <h2>📝 Задачи</h2>
+    <p>
+      {% if user.is_boss %}Задачи, созданные вами
+      {% elif user.is_manager %}Все ваши задачи
+      {% else %}Ваши задачи{% endif %}
+    </p>
+  </div>
+  <div class="page-actions">
+    {% if user.is_boss %}
+      <a href="{% url 'create_task_boss' %}" class="btn btn-primary">➕ Создать задачу</a>
+    {% elif user.is_manager %}
+      <a href="{% url 'create_task_manager' %}" class="btn btn-primary">➕ Создать задачу</a>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Status filter bar ── #}
+<div class="filter-bar">
+  <span class="text-muted text-small fw-600">Фильтр:</span>
+  <a href="{% url 'task_list' %}" class="{% if not status_filter %}active{% endif %}">Все</a>
+  <a href="?status=pending" class="{% if status_filter == 'pending' %}active{% endif %}">⏳ Ожидают</a>
+  <a href="?status=in_progress" class="{% if status_filter == 'in_progress' %}active{% endif %}">🔄 В процессе</a>
+  <a href="?status=done" class="{% if status_filter == 'done' %}active{% endif %}">✅ Выполнены</a>
+</div>
+
+{# ── Task grid ── #}
+{% if tasks %}
+  <div class="task-grid">
+    {% for task in tasks %}
+    <div class="task-card">
+      <div class="task-card-header">
+        <div class="task-card-title">
+          <a href="{% url 'task_detail' task.pk %}">{{ task.title }}</a>
+        </div>
+        <span class="badge badge-{{ task.status }}">
+          {% if task.status == 'pending' %}⏳ Ожидает
+          {% elif task.status == 'in_progress' %}🔄 В процессе
+          {% else %}✅ Выполнено{% endif %}
+        </span>
+      </div>
+      {% if task.description %}
+        <p class="text-muted text-small">{{ task.description|truncatechars:80 }}</p>
+      {% endif %}
+      <div class="task-card-meta">
+        {% if user.is_boss or user.is_manager %}
+          <span>👤 Назначено: <strong>{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</strong></span>
+        {% endif %}
+        {% if user.is_manager or user.is_employee %}
+          <span>✍️ От: <strong>{{ task.created_by.get_full_name|default:task.created_by.username }}</strong></span>
+        {% endif %}
+        {% if task.deadline %}
+          <span>📅 Дедлайн: <strong>{{ task.deadline|date:"d.m.Y" }}</strong></span>
+        {% endif %}
+        <span>🕒 {{ task.created_at|date:"d.m.Y" }}</span>
+      </div>
+      <div class="task-card-footer">
+        <a href="{% url 'task_detail' task.pk %}" class="btn btn-outline btn-sm">Подробнее →</a>
+        {% if user.is_employee and task.status != 'done' %}
+          <a href="{% url 'submit_result' task.pk %}" class="btn btn-success btn-sm">📤 Отправить</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>Задач не найдено</h3>
+    <p>
+      {% if status_filter %}По выбранному фильтру задач нет.
+        <a href="{% url 'task_list' %}">Показать все</a>
+      {% else %}Задачи появятся здесь после создания{% endif %}
+    </p>
+  </div>
+{% endif %}
+{% endblock %}

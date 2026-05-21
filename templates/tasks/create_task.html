@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'task_list' %}" class="text-muted text-small">← Назад</a>
+  <h2 class="mt-1">➕ {{ form_title }}</h2>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">{{ form.title.label }}</label>
+        {{ form.title }}
+        {% if form.title.errors %}
+          <p class="form-hint" style="color:var(--danger);">{{ form.title.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ form.description.label }}</label>
+        {{ form.description }}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ form.assigned_to.label }}</label>
+        {{ form.assigned_to }}
+        {% if form.assigned_to.errors %}
+          <p class="form-hint" style="color:var(--danger);">{{ form.assigned_to.errors.0 }}</p>
+        {% endif %}
+        <p class="form-hint">
+          {% if user.is_boss %}Выберите менеджера из вашей команды
+          {% else %}Выберите сотрудника из вашей команды{% endif %}
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">{{ form.deadline.label }}</label>
+        {{ form.deadline }}
+      </div>
+
+      <div class="flex gap-1 mt-3">
+        <button type="submit" class="btn btn-primary">✅ Создать задачу</button>
+        <a href="{% url 'task_list' %}" class="btn btn-ghost">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

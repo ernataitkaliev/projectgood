@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — ProjectNew</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+
+<div class="login-page">
+  <div class="login-box">
+
+    <div class="login-logo">
+      <h1>📋 TaskManager</h1>
+      <p>Система управления задачами</p>
+    </div>
+
+    {# Show form errors if any #}
+    {% if form.errors %}
+      <div class="alert alert-danger">
+        Неверный логин или пароль. Попробуйте снова.
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label" for="id_username">Логин</label>
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          class="form-control"
+          placeholder="Введите логин"
+          autofocus
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_password">Пароль</label>
+        <input
+          type="password"
+          name="password"
+          id="id_password"
+          class="form-control"
+          placeholder="Введите пароль"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary login-btn">
+        Войти
+      </button>
+    </form>
+
+    <p class="text-muted text-small mt-2" style="text-align:center;">
+      Для создания аккаунтов обратитесь к администратору
+    </p>
+  </div>
+</div>
+
+</body>
+</html>

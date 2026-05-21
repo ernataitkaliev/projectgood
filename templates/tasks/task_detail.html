@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="page-header flex-between flex-wrap gap-1">
+  <div>
+    <a href="{% url 'task_list' %}" class="text-muted text-small">← Назад к задачам</a>
+    <h2 class="mt-1">{{ task.title }}</h2>
+  </div>
+  <span class="badge badge-{{ task.status }}" style="font-size:.9rem;padding:.4rem 1rem;">
+    {% if task.status == 'pending' %}⏳ Ожидает
+    {% elif task.status == 'in_progress' %}🔄 В процессе
+    {% else %}✅ Выполнено{% endif %}
+  </span>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header">
+    <h3>📄 Детали задачи</h3>
+  </div>
+  <div class="card-body">
+    {% if task.description %}
+      <p style="margin-bottom:1.5rem;line-height:1.7;">{{ task.description }}</p>
+    {% endif %}
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <label>Создал</label>
+        <p>
+          {{ task.created_by.get_full_name|default:task.created_by.username }}
+          <span class="badge badge-{{ task.created_by.role }}">{{ task.created_by.get_role_display }}</span>
+        </p>
+      </div>
+      <div class="detail-item">
+        <label>Назначено</label>
+        <p>
+          {{ task.assigned_to.get_full_name|default:task.assigned_to.username }}
+          <span class="badge badge-{{ task.assigned_to.role }}">{{ task.assigned_to.get_role_display }}</span>
+        </p>
+      </div>
+      <div class="detail-item">
+        <label>Дата создания</label>
+        <p>{{ task.created_at|date:"d.m.Y H:i" }}</p>
+      </div>
+      <div class="detail-item">
+        <label>Дедлайн</label>
+        <p>{% if task.deadline %}{{ task.deadline|date:"d.m.Y" }}{% else %}—{% endif %}</p>
+      </div>
+    </div>
+  </div>
+
+  {# Status update form — for Boss and Manager #}
+  {% if user.is_boss or user.is_manager %}
+    <div class="card-footer">
+      <form method="post" action="{% url 'update_task_status' task.pk %}" class="flex gap-1 flex-wrap" style="align-items:flex-end;">
+        {% csrf_token %}
+        <div style="min-width:200px;">
+          <label class="form-label">Изменить статус</label>
+          {{ status_form.status }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Сохранить</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+
+{# ── Employee action buttons ── #}
+{% if user.is_employee and task.assigned_to == user %}
+  <div class="flex gap-1 mb-3 flex-wrap">
+    {% if task.status != 'done' %}
+      <a href="{% url 'submit_result' task.pk %}" class="btn btn-primary">
+        📤 Отправить отчёт
+      </a>
+    {% endif %}
+    {# Employee can mark as in_progress via status form #}
+    <form method="post" action="{% url 'update_task_status' task.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="status" value="in_progress">
+      {% if task.status == 'pending' %}
+        <button type="submit" class="btn btn-outline">🔄 Начать работу</button>
+      {% endif %}
+    </form>
+  </div>
+{% endif %}
+
+{# ── Submissions / Reports ── #}
+<div class="card">
+  <div class="card-header">
+    <h3>📨 Отчёты ({{ submissions.count }})</h3>
+  </div>
+  <div class="card-body">
+    {% if submissions %}
+      {% for sub in submissions %}
+        <div class="submission-item">
+          <div class="submission-meta">
+            <strong>{{ sub.employee.get_full_name|default:sub.employee.username }}</strong>
+            <time>{{ sub.submitted_at|date:"d.m.Y H:i" }}</time>
+          </div>
+          {% if sub.text %}
+            <p class="submission-text">{{ sub.text }}</p>
+          {% endif %}
+          {% if sub.file %}
+            <div class="submission-file">
+              <a href="{{ sub.file.url }}" target="_blank">📎 Скачать файл</a>
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state" style="padding:1.5rem;">
+        <p class="text-muted">Отчётов пока нет</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
